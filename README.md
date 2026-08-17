@@ -2,13 +2,29 @@
 
 MCP server for [SawyerHood/dev-browser](https://github.com/SawyerHood/dev-browser). Agents drive a persistent Chromium (or an already-running Chrome) with sandboxed JavaScript and a small set of structured tools.
 
+Repository: [github.com/kamkozlowski/dev-browser-mcp](https://github.com/kamkozlowski/dev-browser-mcp)
+
 Scripts run in QuickJS, not Node.js. Named pages persist across tool calls through the `dev-browser` daemon.
 
 `dev-browser` (CLI + Playwright Chromium) is a dependency of this package. `npm install` downloads the CLI and installs Chromium. No global `dev-browser` install is required. Set `DEV_BROWSER_SKIP_CHROMIUM=1` to skip the Chromium download (for example when you only attach to an existing Chrome). `DEV_BROWSER_BIN` still overrides the bundled CLI.
 
-## Install this server
+## Install
+
+Clone and build:
 
 ```bash
+git clone https://github.com/kamkozlowski/dev-browser-mcp.git
+cd dev-browser-mcp
+npm install
+npm run build
+```
+
+Or install from the GitHub tarball:
+
+```bash
+npm pack github:kamkozlowski/dev-browser-mcp
+tar -xzf dev-browser-mcp-*.tgz
+cd package
 npm install
 npm run build
 ```
@@ -17,9 +33,52 @@ npm run build
 
 Add to `~/.cursor/mcp.json` (or project `.cursor/mcp.json`).
 
+### Recommended: bootstrap from GitHub (cache under `~/.cache`)
+
+No local clone needed. On first launch Cursor downloads the package, installs dependencies, builds, and starts the server:
+
+```json
+{
+  "mcpServers": {
+    "dev-browser": {
+      "command": "bash",
+      "args": [
+        "-lc",
+        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; mkdir -p \"$CACHE\"; if [ ! -f \"$CACHE/package/dist/index.js\" ]; then cd \"$CACHE\" && rm -rf package *.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf *.tgz && cd package && npm install && npm run build; fi; cd \"$CACHE/package\" && exec node dist/index.js"
+      ],
+      "env": {
+        "DEV_BROWSER_HEADLESS": "true"
+      }
+    }
+  }
+}
+```
+
+To attach to your running Chrome instead of launching Chromium:
+
+```json
+{
+  "mcpServers": {
+    "dev-browser": {
+      "command": "bash",
+      "args": [
+        "-lc",
+        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; mkdir -p \"$CACHE\"; if [ ! -f \"$CACHE/package/dist/index.js\" ]; then cd \"$CACHE\" && rm -rf package *.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf *.tgz && cd package && npm install && npm run build; fi; cd \"$CACHE/package\" && exec node dist/index.js"
+      ],
+      "env": {
+        "DEV_BROWSER_CONNECT": "auto",
+        "DEV_BROWSER_SKIP_CHROMIUM": "true"
+      }
+    }
+  }
+}
+```
+
+Enable remote debugging in Chrome at `chrome://inspect/#remote-debugging`, or launch with `--remote-debugging-port=9222`.
+
 ### Local clone (simple)
 
-After `npm install` and `npm run build` in this repo:
+After `npm install` and `npm run build` in your checkout:
 
 ```json
 {
@@ -37,7 +96,7 @@ After `npm install` and `npm run build` in this repo:
 
 ### Local clone (self-bootstrapping, bash)
 
-Same idea as a cache/bootstrap entry in `mcp.json`: Cursor runs bash, which installs and builds on first launch if `dist/` is missing:
+Cursor installs and builds on first launch if `dist/` is missing:
 
 ```json
 {
@@ -46,7 +105,7 @@ Same idea as a cache/bootstrap entry in `mcp.json`: Cursor runs bash, which inst
       "command": "bash",
       "args": [
         "-lc",
-        "REPO=\"/ABS/PATH/TO/dev-browser-mcp\"; if [ ! -f \"$REPO/dist/index.js\" ]; then cd \"$REPO\" && npm install && npm run build; fi; cd \"$REPO\" && exec node dist/index.js"
+        "REPO=\"/Users/kozik/Projects/dev-browser-mcp\"; if [ ! -f \"$REPO/dist/index.js\" ]; then cd \"$REPO\" && npm install && npm run build; fi; cd \"$REPO\" && exec node dist/index.js"
       ],
       "env": {
         "DEV_BROWSER_HEADLESS": "true"
@@ -56,11 +115,9 @@ Same idea as a cache/bootstrap entry in `mcp.json`: Cursor runs bash, which inst
 }
 ```
 
-Replace `/ABS/PATH/TO/dev-browser-mcp` with your checkout path (for example `/Users/you/Projects/dev-browser-mcp`).
+Replace `REPO` with your checkout path.
 
-### Installed from a tarball (cache under `~/.cache`)
-
-If you distribute or `npm pack` this project, you can keep a cached copy and skip a permanent clone:
+### Development (TypeScript, no build)
 
 ```json
 {
@@ -69,55 +126,12 @@ If you distribute or `npm pack` this project, you can keep a cached copy and ski
       "command": "bash",
       "args": [
         "-lc",
-        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; mkdir -p \"$CACHE\"; if [ ! -f \"$CACHE/package/dist/index.js\" ]; then cd \"$CACHE\" && rm -rf package *.tgz && npm pack /ABS/PATH/TO/dev-browser-mcp >/dev/null && tar -xzf *.tgz && cd package && npm install; fi; cd \"$CACHE/package\" && exec node dist/index.js"
+        "REPO=\"/Users/kozik/Projects/dev-browser-mcp\"; cd \"$REPO\" && exec npx --yes tsx src/index.ts"
       ],
       "env": {
         "DEV_BROWSER_HEADLESS": "true"
       }
     }
-  }
-}
-```
-
-For a GitHub URL instead of a local path, use `npm pack github:YOUR_ORG/dev-browser-mcp` inside the `if` block (same pattern as other MCP servers that bootstrap from npm).
-
-During development you can run TypeScript directly:
-
-```json
-{
-  "mcpServers": {
-    "dev-browser": {
-      "command": "bash",
-      "args": [
-        "-lc",
-        "REPO=\"/ABS/PATH/TO/dev-browser-mcp\"; cd \"$REPO\" && exec npx --yes tsx src/index.ts"
-      ],
-      "env": {
-        "DEV_BROWSER_HEADLESS": "true"
-      }
-    }
-  }
-}
-```
-
-To attach to a Chrome instance with remote debugging enabled (`chrome://inspect/#remote-debugging` or `--remote-debugging-port=9222`), add to `env`:
-
-```json
-{
-  "env": {
-    "DEV_BROWSER_HEADLESS": "true",
-    "DEV_BROWSER_CONNECT": "auto"
-  }
-}
-```
-
-If you only use an existing Chrome session, you can skip Chromium download:
-
-```json
-{
-  "env": {
-    "DEV_BROWSER_CONNECT": "auto",
-    "DEV_BROWSER_SKIP_CHROMIUM": "true"
   }
 }
 ```
@@ -163,6 +177,8 @@ Per-call `browser`, `connect`, `headless`, `ignoreHttpsErrors`, and `timeoutSeco
 ## How it differs from Playwright MCP
 
 [dev-browser](https://github.com/SawyerHood/dev-browser) is built around **one sandboxed script per decision**, not a long chain of atomic MCP calls. Use `dev_browser_run` for anything beyond a single goto/click/fill. Convenience tools exist so common inspect/act steps stay structured.
+
+Unlike [benkraus/dev-browser-mcp](https://github.com/benkraus/dev-browser-mcp) (Chrome extension + CDP relay), this server wraps the official `dev-browser` CLI with its QuickJS sandbox and persistent daemon pages.
 
 ## Development
 
