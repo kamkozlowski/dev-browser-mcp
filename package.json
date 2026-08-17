@@ -1,0 +1,46 @@
+{
+  "name": "dev-browser-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for SawyerHood/dev-browser — sandboxed Playwright scripts with persistent pages",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "dev-browser-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "postinstall": "node scripts/postinstall.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "browser",
+    "playwright",
+    "dev-browser",
+    "automation"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "dev-browser": "^0.2.9",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
