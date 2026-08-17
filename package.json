@@ -1,6 +1,6 @@
 {
   "name": "dev-browser-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for SawyerHood/dev-browser — sandboxed Playwright scripts with persistent pages",
   "type": "module",
   "main": "dist/index.js",
@@ -9,7 +9,9 @@
   },
   "files": [
     "dist",
+    "src",
     "scripts",
+    "tsconfig.json",
     "README.md",
     "LICENSE"
   ],

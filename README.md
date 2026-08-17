@@ -43,8 +43,7 @@ No local clone needed. On first launch Cursor downloads the package, installs de
     "dev-browser": {
       "command": "bash",
       "args": [
-        "-lc",
-        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; mkdir -p \"$CACHE\"; if [ ! -f \"$CACHE/package/dist/index.js\" ]; then cd \"$CACHE\" && rm -rf package *.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf *.tgz && cd package && npm install && npm run build; fi; cd \"$CACHE/package\" && exec node dist/index.js"
+        "/ABS/PATH/TO/dev-browser-mcp/scripts/bootstrap-mcp.sh"
       ],
       "env": {
         "DEV_BROWSER_HEADLESS": "true"
@@ -52,6 +51,31 @@ No local clone needed. On first launch Cursor downloads the package, installs de
     }
   }
 }
+```
+
+If you do not keep a local clone, use this one-liner (same logic as `scripts/bootstrap-mcp.sh`):
+
+```json
+{
+  "mcpServers": {
+    "dev-browser": {
+      "command": "bash",
+      "args": [
+        "-lc",
+        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; LOCK=\"$CACHE/.install.lock\"; PKG=\"$CACHE/package\"; ENTRY=\"$PKG/dist/index.js\"; mkdir -p \"$CACHE\"; install() { cd \"$CACHE\" && rm -rf package dev-browser-mcp-*.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf dev-browser-mcp-*.tgz && rm -f dev-browser-mcp-*.tgz && cd package && npm install && npm run build; }; if [ ! -f \"$ENTRY\" ]; then ( flock -n 9 || flock 9; [ -f \"$ENTRY\" ] || install ) 9>\"$LOCK\"; fi; [ -f \"$ENTRY\" ] || { echo \"Install failed; rm -rf $CACHE\" >&2; exit 1; }; cd \"$PKG\" && exec node dist/index.js"
+      ],
+      "env": {
+        "DEV_BROWSER_HEADLESS": "true"
+      }
+    }
+  }
+}
+```
+
+If the server fails to start with `Cannot find module .../dist/index.js`, remove the broken cache and retry:
+
+```bash
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp"
 ```
 
 To attach to your running Chrome instead of launching Chromium:
@@ -63,7 +87,7 @@ To attach to your running Chrome instead of launching Chromium:
       "command": "bash",
       "args": [
         "-lc",
-        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; mkdir -p \"$CACHE\"; if [ ! -f \"$CACHE/package/dist/index.js\" ]; then cd \"$CACHE\" && rm -rf package *.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf *.tgz && cd package && npm install && npm run build; fi; cd \"$CACHE/package\" && exec node dist/index.js"
+        "CACHE=\"${XDG_CACHE_HOME:-$HOME/.cache}/dev-browser-mcp\"; LOCK=\"$CACHE/.install.lock\"; PKG=\"$CACHE/package\"; ENTRY=\"$PKG/dist/index.js\"; mkdir -p \"$CACHE\"; install() { cd \"$CACHE\" && rm -rf package dev-browser-mcp-*.tgz && npm pack github:kamkozlowski/dev-browser-mcp >/dev/null && tar -xzf dev-browser-mcp-*.tgz && rm -f dev-browser-mcp-*.tgz && cd package && npm install && npm run build; }; if [ ! -f \"$ENTRY\" ]; then ( flock -n 9 || flock 9; [ -f \"$ENTRY\" ] || install ) 9>\"$LOCK\"; fi; [ -f \"$ENTRY\" ] || { echo \"Install failed; rm -rf $CACHE\" >&2; exit 1; }; cd \"$PKG\" && exec node dist/index.js"
       ],
       "env": {
         "DEV_BROWSER_CONNECT": "auto",
