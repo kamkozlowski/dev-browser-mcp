@@ -105,7 +105,7 @@ Cursor installs and builds on first launch if `dist/` is missing:
       "command": "bash",
       "args": [
         "-lc",
-        "REPO=\"/Users/kozik/Projects/dev-browser-mcp\"; if [ ! -f \"$REPO/dist/index.js\" ]; then cd \"$REPO\" && npm install && npm run build; fi; cd \"$REPO\" && exec node dist/index.js"
+        "REPO=\"/ABS/PATH/TO/dev-browser-mcp\"; if [ ! -f \"$REPO/dist/index.js\" ]; then cd \"$REPO\" && npm install && npm run build; fi; cd \"$REPO\" && exec node dist/index.js"
       ],
       "env": {
         "DEV_BROWSER_HEADLESS": "true"
@@ -126,7 +126,7 @@ Replace `REPO` with your checkout path.
       "command": "bash",
       "args": [
         "-lc",
-        "REPO=\"/Users/kozik/Projects/dev-browser-mcp\"; cd \"$REPO\" && exec npx --yes tsx src/index.ts"
+        "REPO=\"/ABS/PATH/TO/dev-browser-mcp\"; cd \"$REPO\" && exec npx --yes tsx src/index.ts"
       ],
       "env": {
         "DEV_BROWSER_HEADLESS": "true"
@@ -135,6 +135,8 @@ Replace `REPO` with your checkout path.
   }
 }
 ```
+
+Replace `REPO` with your checkout path.
 
 ## Tools
 
